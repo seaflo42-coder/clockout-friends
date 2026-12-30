@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="./room.css?v=12.4.1">
+<title>친구와 퇴근하겠습니다</title>
+<meta property="og:title" content="친구와 퇴근하겠습니다">
+<meta property="og:type" content="website"><meta property="og:url" content="https://seaflo42-coder.github.io/clockout-friends/"><meta property="og:image" content="https://seaflo42-coder.github.io/clockout-friends/home-wide.jpg">
+<meta name="description" content="친구와 함께 상사 몰래 퇴근하세요. 2~4인 초대 전용 협동과 1대3 상사 대전.">
+<meta property="og:description" content="친구를 구하고 함께 퇴근하세요. 넷이 모이면 한 명은 상사가 됩니다.">
+</head>
+<body>
+<canvas id="view" hidden></canvas><canvas id="map" hidden></canvas>
+<div id="lobby">
+<video id="homeMotion" muted playsinline loop preload="none" disablepictureinpicture aria-hidden="true"></video>
+<script>
+// The still is here before the room's code is.
+;(()=>{
+ const film=document.getElementById('homeMotion'),cut=matchMedia('(orientation: portrait)').matches?'portrait':'wide'
+ film.dataset.cut=cut;film.poster='./home-'+cut+'.jpg'
+})()
+</script>
+<header><b>9F</b><span>CLOCK OUT</span><small>초대 전용　/　정시기획</small></header>
+<main>
+<section id="enter">
+<div class="tag">FRIENDS　 /　 2 — 4명</div>
+<h1 aria-label="친구와 퇴근하겠습니다"><span>친구와</span> 퇴근하겠습니다<i aria-hidden="true">.</i></h1>
+<p id="intro">상사에게 잡힌 친구를 구하고, 함께 승강기에 타세요.<br>넷이 모이면 한 명이 상사가 될 수도 있어요.</p>
+<label for="nick">내 이름</label>
+<input id="nick" maxlength="10" placeholder="부를 이름을 입력하세요" autocomplete="off">
+<button class="hot" id="create">친구 초대방 만들기　↗</button>
+<div id="practice"><button id="trial">혼자 구출 연습</button><button id="trialBoss">혼자 상사 연습</button></div>
+<small id="notice">마이크는 기본 꺼짐입니다. 처음 만날 때만 공개 연결 도우미(PeerJS, Google)를 거치고, 게임은 친구끼리 직접 연결합니다.</small>
+</section>
+<section id="room" hidden>
+<div class="tag" id="role">9F　 /　 친구 대기실</div>
+<h2 id="headline">오늘 퇴근할 사람</h2>
+<div id="members"></div>
+<div id="rules">
+<button id="coop" aria-pressed="true">함께 퇴근</button>
+<button id="versus" aria-pressed="false">오늘은 내가 상사</button></div>
+<p id="mode"></p>
+<label id="practiceChoice"><input type="checkbox" id="drill">구출 연습으로 시작</label>
+<div id="nominate" hidden><label for="chief">상사 역할</label><select id="chief"></select></div>
+<div id="share"><button id="invite">초대 링크 다시 만들기</button>
+<div id="ticket" hidden><button class="hot" id="send">친구에게 링크 보내기</button><input id="url" readonly aria-label="초대 링크"><div class="row"><button id="copy">링크 복사</button><button id="tab">새 탭으로 참가</button><button id="revoke">새 링크로</button></div><small id="ttl"></small></div></div>
+<button class="hot" id="ready">준비하기</button>
+<button id="start" hidden>함께 시작</button>
+</section>
+<output id="status" role="status"></output>
+<details id="manual"><summary>초대와 조작 방법</summary>
+<p>방을 만들면 초대 링크가 바로 나옵니다. 링크 하나로 친구 세 명까지 들어올 수 있고, 대기실이 열려 있는 동안 계속 쓸 수 있습니다. 링크를 보낸 뒤에는 이 화면으로 돌아와 주세요. 방장 화면이 닫혀 있으면 친구가 들어올 수 없습니다. 링크를 잘못 보냈다면 ‘새 링크로’를 누르세요.</p>
+<p>WASD 이동 · 마우스 드래그 시점 · E 행동 / 취소 · Shift 걷기 · M 지도 · Q 신호 · F 문 잡기 / 방송 · V 누르고 말하기. 휴대폰은 가로로 돌리고 왼쪽으로 이동, 오른쪽으로 시점을 조작하세요.</p>
+<p>지도의 주황 점은 업무, 민트 십자는 구출 지점입니다. 면담에 불려간 친구의 문 앞에서 행동을 한 번 누르고 기다리세요. 퇴근하려면 일을 모두 마치고 승강기를 호출한 뒤 다시 행동을 누르세요.</p>
+<p>상사는 가까운 직원에게 시선을 두고 지목하세요. 직원 셋 중 두 명이 퇴근하면 직원 승리입니다. 상사에게는 직원의 대화가 들리지 않아요. 마이크 거부 시에도 플레이할 수 있습니다.</p>
+<p>음성은 녹음하지 않습니다. 연결 정보는 암호로 잠가 주고받으며 저장하지 않습니다. 직접 연결로 서로의 네트워크 주소가 알려질 수 있습니다. 통신사나 회사 네트워크에 따라 직접 연결이 막힐 수 있습니다. 그럴 때는 같은 Wi-Fi에서 다시 시도하세요.</p>
+</details>
+</main></div>
+<div id="hud" hidden>
+<div id="clock"><b id="time"></b> <span id="count"></span></div>
+<div id="team"></div>
+<div id="goal"></div><div id="callout" role="status"></div>
+<div id="aim"></div><div id="labels"></div>
+<div id="radar"><button id="showMap">지도 M</button><button id="sound">소리 끄기</button></div>
+<div id="walk"><i></i></div>
+<div id="gamekeys"><button id="slow">걷기</button><button id="ping">신호 Q</button><button id="special">문 잡기 F</button><button class="hot" id="use">행동 E</button></div>
+<div id="action"><b id="prompt"></b><progress id="bar" value="0" max="1"></progress></div>
+<div id="cell" hidden><small>잠시 면담 중</small><h2 id="where"></h2><p id="until"></p>
+<button id="door">출구 바꾸기</button><button id="paper">사유서 정리</button><button id="help">구조 요청</button></div>
+</div>
+<div id="tools" hidden><button id="mic">마이크 꺼짐</button><button id="mix">소리</button><button id="leave">나가기</button></div>
+<div id="mixer" hidden><b>음성 채팅</b><p>마이크 버튼은 켜기 / 끄기, V는 누르는 동안 말하기입니다. 이어폰을 권장합니다.</p><div id="listen"></div><button id="close">닫기</button></div>
+<div id="result" hidden><section><div class="tag">퇴근 결과</div><h2 id="out"></h2><p id="detail"></p><button id="again" class="hot">다시 대기실로</button></section></div>
+<div id="toast" role="status" hidden></div>
+<script type="module" src="./room.js?v=12.4.1"></script>
+</body></html>
