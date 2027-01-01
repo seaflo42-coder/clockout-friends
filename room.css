@@ -9,6 +9,14 @@ button{cursor:pointer;line-height:1.2;font-weight:760}
 button:disabled{opacity:.55;cursor:default}
 button:hover:not(:disabled){border-color:var(--mint);filter:brightness(1.1)}
 button:focus-visible,summary:focus-visible{outline:3px solid var(--mint)}
+/* A gamepad in hand: the held button is ringed, and a strip names what the buttons do. */
+.padMode :is(button,a,input,select,summary):focus{outline:3px solid #ffbc62;outline-offset:3px}
+.padMode :is(button,a,input,select){scroll-margin:14px}
+/* Small marks name the pad's buttons where they act, so nothing is laid over the screen. */
+.padMode :is(#shut,#close)::before{content:'B';min-width:22px;height:22px;padding:0 6px;margin-right:7px;border-radius:11px;border:1px solid #ffffff88;background:#24354c;color:#fff;font:bold 12px/20px Arial,sans-serif;display:inline-block;text-align:center;vertical-align:1px}
+.padMode #hud:not([hidden])~#tools::before{content:'Start';align-self:center;min-width:22px;height:22px;padding:0 6px;margin-right:7px;border-radius:11px;border:1px solid #ffffff88;background:#24354c;color:#fff;font:bold 12px/20px Arial,sans-serif;display:inline-block;text-align:center;vertical-align:1px;margin-right:2px}
+.padTools #hud:not([hidden])~#tools::before{content:'B 뒤로'}
+.padMode #walk{display:none}
 button.hot{background:var(--hot);color:#1c1921;border-color:transparent}
 button[aria-pressed=true],#start{background:var(--mint);color:var(--ink)}
 input,select{display:block;width:100%;background:#0c192b}
